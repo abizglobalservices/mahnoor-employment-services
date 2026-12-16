@@ -19,11 +19,11 @@
       var kr = kid ? kid.getBoundingClientRect() : null;
       if (!kr || (!kr.width && !kr.height)) return;
     }
-    var dur = window.innerWidth <= 809 ? ".45s" : ".9s";
-    el.style.transition = "opacity " + dur + " " + EASE + " " + (delay || 0) + "ms, transform " + dur + " " + EASE + " " + (delay || 0) + "ms, filter " + dur + " " + EASE + " " + (delay || 0) + "ms";
+    var dur = window.innerWidth <= 809 ? ".45s" : ".7s";
+    el.style.filter = "none";
+    el.style.transition = "opacity " + dur + " " + EASE + " " + (delay || 0) + "ms, transform " + dur + " " + EASE + " " + (delay || 0) + "ms";
     el.style.opacity = "1";
     el.style.transform = "none";
-    el.style.filter = "none";
     el.dataset.mhShown = "1";
   }
   function fullyInView(el) {
@@ -87,9 +87,11 @@
         if (!item.seenAt) item.seenAt = now;
         if (item.card) {
           var mobile = window.innerWidth <= 809;
-          var ready = mobile ? (r.top < vh * 0.85 && r.bottom > vh * 0.1) : fullyInView(item.el);
+          var visH = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+          var ratio = r.height > 0 ? visH / r.height : 0;
+          var ready = mobile ? (r.top < vh * 0.85 && r.bottom > vh * 0.1) : (fullyInView(item.el) || ratio >= 0.85);
           if (ready) show(item);
-          else if (now - item.seenAt > (mobile ? 600 : 1500)) show(item);
+          else if (now - item.seenAt > (mobile ? 600 : 900)) show(item);
         } else if (r.top < vh * 0.92) show(item);
       });
     }
@@ -138,7 +140,8 @@
       counters.forEach(function (el) {
         if (el.dataset.done) return;
         var r = el.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < (window.innerHeight || 800)) { el.dataset.done = "1"; animate(el); }
+        var vh2 = window.innerHeight || 800;
+        if ((r.top >= 0 && r.bottom <= vh2) || r.top < vh2 * 0.5 && r.bottom > 0) { el.dataset.done = "1"; animate(el); }
       });
     }
     window.addEventListener("scroll", checkC, { passive: true });
@@ -153,7 +156,7 @@
     var triggers = $all('[data-framer-name="Home Trigger"],[data-framer-name="Services Trigger"],[data-framer-name="Pages Trigger"]');
     var desktopNav = $('[data-framer-name="Desktop"]');
     var mega = null;
-    if (desktopNav && !desktopNav.querySelector('[data-framer-name="Drawer"]')) {
+    if (desktopNav && triggers.length && !desktopNav.querySelector('[data-framer-name="Drawer"]')) {
       mega = document.createElement("div");
       mega.className = "mh-mega";
       mega.innerHTML = drawers[0].innerHTML;
@@ -220,15 +223,22 @@
         if (mobile) { row.style.overflowX = "auto"; }
       }
     }
+    var targetP = 0, shownP = 0, rafId = null;
+    function applyP() {
+      shownP += (targetP - shownP) * 0.14;
+      if (Math.abs(targetP - shownP) < 0.0005) shownP = targetP;
+      if (state.row) state.row.style.transform = "translateX(" + (-shownP * state.overflow) + "px)";
+      var bar = $('[data-framer-name="Progress"]', track);
+      if (bar) bar.style.transform = "scaleX(" + shownP + ")";
+      if (shownP !== targetP) rafId = requestAnimationFrame(applyP); else rafId = null;
+    }
     function onScroll() {
       if (!state.pin || !state.row) return;
       var rect = track.getBoundingClientRect();
       var total = track.offsetHeight - section.offsetHeight;
       if (total <= 0) return;
-      var progress = Math.min(1, Math.max(0, -rect.top / total));
-      state.row.style.transform = "translateX(" + (-progress * state.overflow) + "px)";
-      var bar = $('[data-framer-name="Progress"]', track);
-      if (bar) bar.style.transform = "scaleX(" + progress + ")";
+      targetP = Math.min(1, Math.max(0, -rect.top / total));
+      if (!rafId) rafId = requestAnimationFrame(applyP);
     }
     measure();
     window.addEventListener("resize", function () { measure(); onScroll(); });
@@ -458,6 +468,23 @@
       var isHire = form.id === "mh-hire-form";
       var isBooking = !!form.closest('[data-framer-name="Booking Card"]');
       var isNewsletter = !!form.closest('[data-framer-name="Newsletter"]') || !!form.querySelector('input[type="email"][placeholder*="email" i]') && form.querySelectorAll("input,select,textarea").length <= 2;
+      if (!isHire && !isBooking && !isNewsletter) {
+        var svcLabels = { "house-maids": "House Maids & Housekeeping", "nannies": "Nannies & Babysitters", "cooks": "Cooks & Khansamas", "patient-care": "Patient Care", "elder-caretaker": "Elder Caretaker", "personal-driver": "Personal Driver", "office-assistants": "Office Assistants", "receptionists": "Receptionists", "personal-assistants": "Personal Assistants", "office-boys": "Office Boys", "security-guards": "Security Guards / Chowkidars", "house-managers": "House Managers" };
+        var startLabels = { "asap": "As soon as possible", "as-soon-as-possible": "As soon as possible", "this-week": "This week", "this-month": "This month", "just-enquiring": "Just enquiring", "enquiring": "Just enquiring" };
+        var svc = params.get("service"), city = params.get("city"), start = params.get("start");
+        if (svc || city || start) {
+          var subj = form.querySelector('[name="subject"]');
+          if (subj && svc) subj.value = svcLabels[svc] || svc;
+          var req = form.querySelector('[name="requirement"]');
+          if (req && !req.value) {
+            var lines = [];
+            if (svc) lines.push("Staff needed: " + (svcLabels[svc] || svc));
+            if (city) lines.push("City / area: " + city);
+            if (start) lines.push("Preferred start: " + (startLabels[start] || start));
+            req.value = lines.join("\n");
+          }
+        }
+      }
       // prefill hire form
       if (isHire) {
         var svc = params.get("service");
@@ -492,7 +519,7 @@
           if (c && c.value) q.set("city", c.value);
           var st = form.querySelector('select[name="start"]');
           if (st) q.set("start", st.value);
-          window.location.href = "hire.html?" + q.toString();
+          window.location.href = "contact.html?" + q.toString();
           return;
         }
         if (isNewsletter && !isHire) {

@@ -154,3 +154,57 @@ a:hover [data-framer-name="Hover Fill"],button:hover [data-framer-name="Hover Fi
 .mh-mega.mh-open{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 .mh-mega a{color:var(--mh-blue)}
 @media (max-width:809px){.mh-mega{display:none}}
+
+/* Client MES logo */
+a.mh-logo{display:inline-flex;align-items:center}
+.mh-logo-img{height:56px;width:auto;display:block}
+a.framer-1vo7byk{background:#fff;border-radius:18px;padding:12px 16px}
+a.framer-1vo7byk .mh-logo-img{height:88px}
+@media (max-width:809px){.mh-logo-img{height:48px}a.framer-1vo7byk .mh-logo-img{height:76px}}
+
+/* Five-page nav and footer */
+[data-framer-name="Links"]{display:flex;align-items:center;gap:2px}
+.mh-nav-link{color:var(--mh-blue);font-weight:600;font-size:15px;padding:9px 15px;border-radius:999px;text-decoration:none;white-space:nowrap;transition:background .25s ease,color .25s ease}
+.mh-nav-link:hover{background:#f1e2b8}
+.mh-nav-link.mh-nav-active{background:var(--mh-blue);color:#fff}
+.mh-drawer-links{display:flex;flex-direction:column;gap:4px;padding:22px}
+.mh-drawer-head{font-family:monospace;letter-spacing:.12em;text-transform:uppercase;font-size:12px;color:#8c6d1f;margin:0 0 10px}
+.mh-drawer-link{color:var(--mh-blue);font-size:19px;font-weight:600;padding:10px 14px;border-radius:14px;text-decoration:none}
+.mh-drawer-link.mh-nav-active{background:var(--mh-blue);color:#fff}
+.mh-drawer-cta{margin-top:14px;background:var(--mh-gold);color:var(--mh-blue);font-weight:700;text-align:center;padding:14px;border-radius:999px;text-decoration:none}
+.mh-foot-link{display:block;padding:5px 0;color:#fff;opacity:.92;text-decoration:none;font-size:15px}
+.mh-foot-link:hover{color:#f1e2b8;opacity:1}
+
+/* Header row layout: logo left, menu right, one row */
+[data-framer-name="Header Row"]{display:flex!important;align-items:center;justify-content:space-between;gap:18px;height:auto!important;min-height:64px}
+[data-framer-name="Header Row"] [data-framer-name="Menu"]{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px}
+[data-framer-name="Header Row"] [data-framer-name="Links"]{margin:0 auto}
+nav[data-framer-name="Desktop"],nav[data-framer-name="Phone"],nav[data-framer-name="Tablet"]{height:auto!important}
+.mh-logo-img{height:60px!important}
+@media (max-width:809px){.mh-logo-img{height:50px!important}[data-framer-name="Header Row"]{min-height:56px}}
+/* Footer: two clean columns, logo pill with breathing room */
+footer [data-framer-name="Links"]{display:grid!important;grid-template-columns:1fr 1fr;gap:28px;max-width:560px}
+footer [data-framer-name="Main pages"],footer [data-framer-name="Services"]{width:auto!important;min-width:150px}
+footer a[data-framer-name="Logo"]{background:#fff;border-radius:18px;padding:14px 18px;height:auto!important;width:auto!important;overflow:visible!important;display:inline-flex!important}
+footer a[data-framer-name="Logo"] .mh-logo-img{height:78px!important;width:auto!important}
+@media (max-width:809px){footer a[data-framer-name="Logo"] .mh-logo-img{height:66px!important}footer [data-framer-name="Links"]{max-width:none}}
+
+footer [data-framer-name="List"]{width:100%!important;display:flex!important;flex-direction:column;align-items:stretch}
+.mh-foot-link{width:100%}
+footer [data-framer-name="Bottom"],footer [data-framer-name="Legal"]{height:auto!important;overflow:visible!important}
+footer a[data-framer-name="Logo"]{padding:10px 14px;border-radius:14px}
+footer a[data-framer-name="Logo"] .mh-logo-img{height:64px!important;object-fit:contain}
+@media (max-width:809px){footer a[data-framer-name="Logo"] .mh-logo-img{height:56px!important}}
+
+/* Mobile services row: snap scrolling */
+@media (max-width:809px){
+  [data-framer-name="Card Row"]{scroll-snap-type:x mandatory;scrollbar-width:none}
+  [data-framer-name="Card Row"]::-webkit-scrollbar{display:none}
+  [data-framer-name="Card Row"]>*{scroll-snap-align:start}
+}
+
+/* Blog cards: photo fills the card top, category pill overlays */
+a[href^="#article-"] [data-framer-name="Top"]{position:relative;height:auto!important}
+a[href^="#article-"] [data-framer-name="Image"],a[href^="#article-"] [data-framer-name="Photo"]{width:100%!important;height:230px!important}
+a[href^="#article-"] img{width:100%!important;height:230px!important;object-fit:contain!important;background:#efe6d4;border-radius:16px}
+a[href^="#article-"] [data-framer-name="Category"]{position:absolute!important;top:12px;right:12px;z-index:2}
