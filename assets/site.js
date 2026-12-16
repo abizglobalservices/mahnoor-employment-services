@@ -274,31 +274,44 @@
     });
   });
 
-  /* ---------- Phone service-card scroll scrub ---------- */
+  /* ---------- Phone service cards: sticky stack like steps ---------- */
   safe(function () {
-    if (REDUCED || window.innerWidth > 809) return;
-    var cards = [];
-    $all('[data-framer-name="Card Row"] > *').forEach(function (el) { cards.push(el); });
-    $all('[data-framer-name="List"] a.framer-HmiYp').forEach(function (el) { cards.push(el); });
-    if (!cards.length) return;
-    cards.forEach(function (c) { c.style.willChange = "transform, opacity"; });
+    if (window.innerWidth > 809) return;
+    var groups = [];
+    $all('[data-framer-name="Card Row"]').forEach(function (row) {
+      var kids = Array.prototype.slice.call(row.children).filter(function (c) { return c.offsetWidth > 0; });
+      if (kids.length) groups.push(kids);
+    });
+    var listCards = $all('[data-framer-name="List"] a.framer-HmiYp').filter(function (c) { return c.offsetWidth > 0; });
+    if (listCards.length) groups.push(listCards);
+    if (!groups.length) return;
+    groups.forEach(function (cards) {
+      cards.forEach(function (card, i) {
+        card.style.position = "sticky";
+        card.style.top = (86 + i * 14) + "px";
+        card.style.zIndex = String(i + 1);
+        card.style.transformOrigin = "top center";
+        card.style.willChange = "transform";
+        card.style.opacity = "1";
+      });
+    });
+    if (REDUCED) return;
     var queued3 = false;
-    function scrubCards() {
+    function stackFx() {
       queued3 = false;
-      var vh = window.innerHeight || 800;
-      cards.forEach(function (card) {
-        if (!card.offsetWidth) return;
-        var r = card.getBoundingClientRect();
-        if (r.bottom < -80 || r.top > vh + 80) return;
-        var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.55)));
-        var e = 1 - Math.pow(1 - p, 2);
-        card.style.transform = "translateY(" + ((1 - e) * 56) + "px) scale(" + (0.97 + 0.03 * e) + ")";
-        card.style.opacity = String(0.35 + 0.65 * e);
+      groups.forEach(function (cards) {
+        cards.forEach(function (card, i) {
+          var next = cards[i + 1];
+          if (!next) { card.style.transform = "none"; return; }
+          var r = card.getBoundingClientRect(), nr = next.getBoundingClientRect();
+          var p = Math.min(1, Math.max(0, (r.bottom - nr.top) / r.height));
+          card.style.transform = "scale(" + (1 - 0.03 * p) + ") rotate(" + (-0.7 * p) + "deg)";
+        });
       });
     }
-    window.addEventListener("scroll", function () { if (!queued3) { queued3 = true; requestAnimationFrame(scrubCards); } }, { passive: true });
-    window.addEventListener("resize", scrubCards);
-    scrubCards();
+    window.addEventListener("scroll", function () { if (!queued3) { queued3 = true; requestAnimationFrame(stackFx); } }, { passive: true });
+    window.addEventListener("resize", stackFx);
+    stackFx();
   });
 
   /* ---------- Counters ---------- */
