@@ -173,7 +173,7 @@
     var stepCards = $all('[data-framer-name="Purple"],[data-framer-name="Yellow"],[data-framer-name="Dark"]').filter(visible);
     var photos = [];
     $all('[data-framer-name="Photo"] img').forEach(function (img) {
-      if (!img.closest('[data-framer-name="Slider Wrap"]') && !img.closest('[data-framer-name="Work Slider"]')) photos.push(img);
+      if (!img.closest('[data-framer-name="Slider Wrap"]') && !img.closest('[data-framer-name="Work Slider"]') && !img.closest('a[href^="#article-"]')) photos.push(img);
     });
     $all('[data-framer-name="List"] [data-framer-name="Image"] img').forEach(function (img) { photos.push(img); });
     if (!stepCards.length && !photos.length) return;
@@ -782,12 +782,21 @@
         setTimeout(function () { show.forEach(function (p) { p.style.transition = ""; }); }, 800);
       }, 190);
     }
+    function markActive(btn) {
+      buttons.forEach(function (x) {
+        var on = x === btn;
+        x.classList.toggle("mh-active", on);
+        x.classList.toggle("framer-v-2bngsd", on);
+        x.classList.toggle("framer-v-1t49m51", !on);
+      });
+    }
     buttons.forEach(function (b) {
       b.addEventListener("click", function () {
-        buttons.forEach(function (x) { x.classList.toggle("mh-active", x === b); });
+        markActive(b);
         applyFilter(b.getAttribute("data-filter"));
       });
     });
+    markActive(buttons[0]);
     $all('a[href^="#article-"]').forEach(function (a) {
       a.addEventListener("click", function () {
         var t = document.querySelector(a.getAttribute("href"));
@@ -820,9 +829,11 @@
     }
     panel.hidden = false;
     if (!REDUCED) {
+      panel.style.transition = "none";
       panel.style.opacity = "0";
-      panel.style.transform = "translateY(16px)";
-      panel.style.transition = "opacity .5s cubic-bezier(.22,1,.36,1), transform .5s cubic-bezier(.22,1,.36,1)";
+      panel.style.transform = "translateY(24px)";
+      void panel.offsetHeight;
+      panel.style.transition = "opacity .6s cubic-bezier(.22,1,.36,1) .05s, transform .6s cubic-bezier(.22,1,.36,1) .05s";
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         panel.style.opacity = "1";
         panel.style.transform = "none";

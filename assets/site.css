@@ -288,3 +288,13 @@ a[href^="#article-"]:hover [data-framer-name="Category"]{background:var(--mh-gol
 [data-framer-name="Work Slider"]>*{will-change:transform,opacity}
 
 div:has(>[data-framer-name="Play Icon"]){display:none!important}
+
+/* v4: blog tab parity */
+[data-filter]{border-bottom:0!important;box-shadow:none}
+[data-filter] p{color:#8e96a7!important}
+[data-filter].mh-active{box-shadow:inset 0 -1px 0 var(--mh-blue)!important}
+[data-filter].mh-active p{color:var(--mh-blue)!important}
+a[href^="#article-"]:hover img{transform:scale(1.06)!important}
+[data-filter]::after{border-bottom:none!important}
+[data-filter] p{font-weight:400!important}
+[data-filter].mh-active p{font-weight:600!important}
