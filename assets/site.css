@@ -298,3 +298,6 @@ a[href^="#article-"]:hover img{transform:scale(1.06)!important}
 [data-filter]::after{border-bottom:none!important}
 [data-filter] p{font-weight:400!important}
 [data-filter].mh-active p{font-weight:600!important}
+
+[data-filter] *{color:#8e96a7!important}
+[data-filter].mh-active *{color:var(--mh-blue)!important}
