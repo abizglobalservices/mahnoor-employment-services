@@ -58,6 +58,7 @@
     containers.forEach(function (el) {
       var dn = el.getAttribute("data-framer-name") || "";
       if (dn === "Drawer" || dn === "Label Hover" || dn === "Hover Fill" || dn === "Answer") return;
+      if (window.innerWidth <= 809 && el.closest && (el.closest('[data-framer-name="Card Row"]') || el.closest('[data-framer-name="List"]'))) return;
       pending.push({ el: el, spans: null, card: isCard(el), seenAt: 0 });
     });
     $all(".mh-guide").forEach(function (el) {
@@ -271,6 +272,33 @@
       if (label) label.style.color = btnLum < 0.45 ? "#ffffff" : "#0a1f44";
       if (hover) hover.style.color = fillLum < 0.45 ? "#ffffff" : "#0a1f44";
     });
+  });
+
+  /* ---------- Phone service-card scroll scrub ---------- */
+  safe(function () {
+    if (REDUCED || window.innerWidth > 809) return;
+    var cards = [];
+    $all('[data-framer-name="Card Row"] > *').forEach(function (el) { cards.push(el); });
+    $all('[data-framer-name="List"] a.framer-HmiYp').forEach(function (el) { cards.push(el); });
+    if (!cards.length) return;
+    cards.forEach(function (c) { c.style.willChange = "transform, opacity"; });
+    var queued3 = false;
+    function scrubCards() {
+      queued3 = false;
+      var vh = window.innerHeight || 800;
+      cards.forEach(function (card) {
+        if (!card.offsetWidth) return;
+        var r = card.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > vh + 80) return;
+        var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.55)));
+        var e = 1 - Math.pow(1 - p, 2);
+        card.style.transform = "translateY(" + ((1 - e) * 56) + "px) scale(" + (0.97 + 0.03 * e) + ")";
+        card.style.opacity = String(0.35 + 0.65 * e);
+      });
+    }
+    window.addEventListener("scroll", function () { if (!queued3) { queued3 = true; requestAnimationFrame(scrubCards); } }, { passive: true });
+    window.addEventListener("resize", scrubCards);
+    scrubCards();
   });
 
   /* ---------- Counters ---------- */
