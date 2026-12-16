@@ -58,7 +58,7 @@
     containers.forEach(function (el) {
       var dn = el.getAttribute("data-framer-name") || "";
       if (dn === "Drawer" || dn === "Label Hover" || dn === "Hover Fill" || dn === "Answer") return;
-      if (window.innerWidth <= 809 && el.closest && (el.closest('[data-framer-name="Card Row"]') || el.closest('[data-framer-name="List"]'))) return;
+      if (window.innerWidth <= 809 && el.closest && (el.closest('[data-framer-name="Card Row"]') || el.closest('[data-framer-name="List"]') || el.closest('[data-cat]') || el.closest('[data-framer-name="Member"]') || el.closest('[data-framer-name="Milestone"]') || el.closest('[data-framer-name="Questions"]') || el.closest('a[href^="blog.html#"]'))) return;
       pending.push({ el: el, spans: null, card: isCard(el), seenAt: 0 });
     });
     $all(".mh-guide").forEach(function (el) {
@@ -312,6 +312,41 @@
     window.addEventListener("scroll", function () { if (!queued3) { queued3 = true; requestAnimationFrame(stackFx); } }, { passive: true });
     window.addEventListener("resize", stackFx);
     stackFx();
+  });
+
+  /* ---------- Phone card rise scrub (blog, team, journey, FAQ, insights) ---------- */
+  safe(function () {
+    if (REDUCED || window.innerWidth > 809) return;
+    var items = [];
+    $all("[data-cat]").forEach(function (el) { items.push(el); });
+    $all('[data-framer-name="Member"]').forEach(function (el) { items.push(el); });
+    $all('[data-framer-name="Milestone"]').forEach(function (el) { items.push(el); });
+    $all('a[href^="blog.html#"]').forEach(function (el) { items.push(el); });
+    $all('[data-framer-name="Question Row"]').forEach(function (row) {
+      var item = row.parentElement;
+      while (item && !item.querySelector('[data-framer-name="Answer"]')) item = item.parentElement;
+      if (item && items.indexOf(item) < 0) items.push(item);
+    });
+    if (!items.length) return;
+    items.forEach(function (c) { c.style.willChange = "transform, opacity"; });
+    var queued4 = false;
+    function rise() {
+      queued4 = false;
+      var vh = window.innerHeight || 800;
+      items.forEach(function (card) {
+        if (!card.offsetWidth) return;
+        if (card.hasAttribute && card.hasAttribute("data-cat") && card.style.display === "none") return;
+        var r = card.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > vh + 80) return;
+        var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.5)));
+        var e = 1 - Math.pow(1 - p, 2);
+        card.style.transform = "translateY(" + ((1 - e) * 48) + "px) scale(" + (0.98 + 0.02 * e) + ")";
+        card.style.opacity = String(0.4 + 0.6 * e);
+      });
+    }
+    window.addEventListener("scroll", function () { if (!queued4) { queued4 = true; requestAnimationFrame(rise); } }, { passive: true });
+    window.addEventListener("resize", rise);
+    rise();
   });
 
   /* ---------- Counters ---------- */
