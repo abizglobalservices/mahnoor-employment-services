@@ -58,7 +58,13 @@
     containers.forEach(function (el) {
       var dn = el.getAttribute("data-framer-name") || "";
       if (dn === "Drawer" || dn === "Label Hover" || dn === "Hover Fill" || dn === "Answer") return;
-      if (window.innerWidth <= 809 && el.closest && (el.closest('[data-framer-name="Card Row"]') || el.closest('[data-framer-name="List"]') || el.closest('[data-cat]') || el.closest('[data-framer-name="Member"]') || el.closest('[data-framer-name="Milestone"]') || el.closest('[data-framer-name="Questions"]') || el.closest('a[href^="blog.html#"]'))) return;
+      if (window.innerWidth <= 809 && el.closest && (el.closest('[data-framer-name="Card Row"]') || el.closest('[data-framer-name="List"]') || el.closest('[data-cat]') || el.closest('[data-framer-name="Member"]') || el.closest('[data-framer-name="Milestone"]') || el.closest('[data-framer-name="Questions"]') || el.closest('a[href^="blog.html#"]'))) {
+        /* These cards get their motion from the phone sticky-stack code, so they skip the reveal queue. They must still be shown: their Framer appear state is opacity:0 with a 24px drop, and skipping the queue without showing them left whole cards invisible on phones (Services page list cards sat at opacity 0). */
+        el.style.opacity = "1";
+        el.style.transform = "none";
+        el.style.filter = "none";
+        return;
+      }
       pending.push({ el: el, spans: null, card: isCard(el), seenAt: 0 });
     });
     $all(".mh-guide").forEach(function (el) {
@@ -279,6 +285,8 @@
     if (window.innerWidth > 809) return;
     var groups = [];
     $all('[data-framer-name="Card Row"]').forEach(function (row) {
+      /* Sticky only sticks to the screen when no ancestor is its own scroll box. The Framer row ships overflow:auto, which trapped the sticky cards inside the row (first card shifted down over the second, titles cut, no stacking on scroll). Force it visible on phones. */
+      row.style.overflow = "visible";
       var kids = Array.prototype.slice.call(row.children).filter(function (c) { return c.offsetWidth > 0; });
       if (kids.length) groups.push(kids);
     });

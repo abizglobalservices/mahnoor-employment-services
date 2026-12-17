@@ -198,11 +198,11 @@ footer a[data-framer-name="Logo"]{padding:10px 14px;border-radius:14px}
 footer a[data-framer-name="Logo"] .mh-logo-img{height:64px!important;object-fit:contain}
 @media (max-width:809px){footer a[data-framer-name="Logo"] .mh-logo-img{height:56px!important}}
 
-/* Mobile services row: snap scrolling */
+/* Mobile services row: vertical sticky stack (overflow must stay visible, an auto/hidden overflow makes the row its own scroll box and sticky cards never stick to the screen, the first card also shifts down over the second and cuts its title) */
 @media (max-width:809px){
-  [data-framer-name="Card Row"]{scroll-snap-type:x mandatory;scrollbar-width:none}
+  [data-framer-name="Card Row"]{overflow:visible!important;scroll-snap-type:none!important;scrollbar-width:none}
   [data-framer-name="Card Row"]::-webkit-scrollbar{display:none}
-  [data-framer-name="Card Row"]>*{scroll-snap-align:start}
+  [data-framer-name="Card Row"]>*{scroll-snap-align:none}
 }
 
 /* Blog cards: photo fills the card top, category pill overlays */
