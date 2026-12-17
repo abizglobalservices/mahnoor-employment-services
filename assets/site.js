@@ -314,39 +314,66 @@
     stackFx();
   });
 
-  /* ---------- Phone card rise scrub (blog, team, journey, FAQ, insights) ---------- */
+  /* ---------- Phone cards: sticky stack like services (blog, team, journey, insights) + FAQ rise ---------- */
   safe(function () {
-    if (REDUCED || window.innerWidth > 809) return;
-    var items = [];
-    $all("[data-cat]").forEach(function (el) { items.push(el); });
-    $all('[data-framer-name="Member"]').forEach(function (el) { items.push(el); });
-    $all('[data-framer-name="Milestone"]').forEach(function (el) { items.push(el); });
-    $all('a[href^="blog.html#"]').forEach(function (el) { items.push(el); });
+    if (window.innerWidth > 809) return;
+    var groups = [];
+    var blog = $all("[data-cat]");
+    if (blog.length) groups.push(blog);
+    var team = $all('[data-framer-name="Member"]');
+    if (team.length) groups.push(team);
+    var journey = $all('[data-framer-name="Milestone"]');
+    if (journey.length) groups.push(journey);
+    var insights = $all('a[href^="blog.html#"]');
+    if (insights.length) groups.push(insights);
+    groups.forEach(function (cards) {
+      cards.forEach(function (card, i) {
+        card.style.position = "sticky";
+        card.style.top = (86 + (i % 6) * 14) + "px";
+        card.style.zIndex = String(i + 1);
+        card.style.transformOrigin = "top center";
+        card.style.willChange = "transform";
+        card.style.opacity = "1";
+      });
+    });
+    var faqItems = [];
     $all('[data-framer-name="Question Row"]').forEach(function (row) {
       var item = row.parentElement;
       while (item && !item.querySelector('[data-framer-name="Answer"]')) item = item.parentElement;
-      if (item && items.indexOf(item) < 0) items.push(item);
+      if (item && faqItems.indexOf(item) < 0) faqItems.push(item);
     });
-    if (!items.length) return;
-    items.forEach(function (c) { c.style.willChange = "transform, opacity"; });
+    if (REDUCED) return;
     var queued4 = false;
-    function rise() {
+    function fx() {
       queued4 = false;
       var vh = window.innerHeight || 800;
-      items.forEach(function (card) {
+      groups.forEach(function (cards) {
+        cards.forEach(function (card, i) {
+          if (!card.offsetWidth) return;
+          if (card.hasAttribute && card.hasAttribute("data-cat") && card.style.display === "none") return;
+          var next = null;
+          for (var j = i + 1; j < cards.length; j++) {
+            if (cards[j].offsetWidth && !(cards[j].hasAttribute && cards[j].hasAttribute("data-cat") && cards[j].style.display === "none")) { next = cards[j]; break; }
+          }
+          if (!next) { card.style.transform = "none"; return; }
+          var r = card.getBoundingClientRect(), nr = next.getBoundingClientRect();
+          var p = Math.min(1, Math.max(0, (r.bottom - nr.top) / r.height));
+          card.style.transform = "scale(" + (1 - 0.04 * p) + ") rotate(" + (-0.8 * p) + "deg)";
+        });
+      });
+      faqItems.forEach(function (card) {
         if (!card.offsetWidth) return;
-        if (card.hasAttribute && card.hasAttribute("data-cat") && card.style.display === "none") return;
         var r = card.getBoundingClientRect();
         if (r.bottom < -80 || r.top > vh + 80) return;
-        var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.5)));
+        var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.7)));
         var e = 1 - Math.pow(1 - p, 2);
-        card.style.transform = "translateY(" + ((1 - e) * 48) + "px) scale(" + (0.98 + 0.02 * e) + ")";
-        card.style.opacity = String(0.4 + 0.6 * e);
+        card.style.transform = "translateY(" + ((1 - e) * 90) + "px) scale(" + (0.95 + 0.05 * e) + ")";
+        card.style.opacity = String(0.15 + 0.85 * e);
       });
     }
-    window.addEventListener("scroll", function () { if (!queued4) { queued4 = true; requestAnimationFrame(rise); } }, { passive: true });
-    window.addEventListener("resize", rise);
-    rise();
+    window.addEventListener("scroll", function () { if (!queued4) { queued4 = true; requestAnimationFrame(fx); } }, { passive: true });
+    window.addEventListener("resize", fx);
+    fx();
   });
 
   /* ---------- Counters ---------- */
