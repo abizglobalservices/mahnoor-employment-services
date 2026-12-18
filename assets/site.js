@@ -384,6 +384,16 @@
     fx();
   });
 
+  /* ---------- Image loading priority ---------- */
+  safe(function () {
+    $all("img").forEach(function (img) {
+      img.decoding = "async";
+      if (img.closest('[data-framer-name="Card Row"]') || img.closest('[data-framer-name="List"]') || img.closest('[data-framer-name="Work Slider"]')) {
+        img.loading = "eager";
+      }
+    });
+  });
+
   /* ---------- Counters ---------- */
   safe(function () {
     function animate(el) {
