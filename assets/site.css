@@ -346,3 +346,14 @@ a[href^="#article-"]:hover img{transform:scale(1.06)!important}
 .mh-bookwrap [data-framer-name="Booking Card"] img,.mh-bookwrap [data-framer-name="Shade"],.mh-bookwrap [data-framer-name="Glass"]{display:none!important}
 .mh-bookwrap [data-framer-name="Booking Card"]{width:100%!important;max-width:640px;margin:0 auto;display:block!important}
 .mh-bookwrap [data-framer-name="Booking Form"]{width:100%!important}
+.mh-logo{display:inline-flex!important;align-items:center;gap:10px;text-decoration:none}
+.mh-logo .mh-logo-img{height:58px!important;width:auto!important}
+.mh-logo-text{display:flex;flex-direction:column;line-height:1.08}
+.mh-logo-t1{font-weight:800;color:#0A1F44;font-size:21px;letter-spacing:.01em}
+.mh-logo-t2{font-weight:700;color:#8C6D1F;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+footer .mh-logo .mh-logo-img{height:150px!important}
+@media (max-width:809px){.mh-logo .mh-logo-img{height:48px!important}.mh-logo-t1{font-size:18px}.mh-logo-t2{font-size:9.5px}footer .mh-logo .mh-logo-img{height:130px!important}}
+footer .mh-logo-img{height:150px!important;max-height:none!important;width:auto!important}
+@media (max-width:809px){footer .mh-logo-img{height:130px!important}}
+footer a[data-framer-name="Logo"] .mh-logo-img{height:150px!important;max-height:none!important}
+@media (max-width:809px){footer a[data-framer-name="Logo"] .mh-logo-img{height:130px!important}}
