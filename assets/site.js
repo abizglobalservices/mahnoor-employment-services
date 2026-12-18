@@ -613,28 +613,47 @@
   });
 
 
-  /* ---------- About image scroll animation (image settles down into place) ---------- */
+  /* ---------- About image scroll animation (reference scrub: tilt, then scale + diagonal slide into slot) ---------- */
   safe(function () {
-    var img = $(".mh-about-anim");
-    if (!img) return;
+    var imgs = $all(".mh-about-anim");
+    if (!imgs.length) return;
+    var frames = imgs.map(function (img) {
+      var f = img.closest('[data-framer-name="Photo"]') || img.parentElement;
+      f.classList.add("mh-about-frame");
+      return f;
+    });
     var cur = 0, target = 0;
+    function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
     function calc() {
-      var r = img.getBoundingClientRect();
+      var f = frames.filter(function (x) { return x.offsetParent !== null || x.getBoundingClientRect().width > 0; })[0] || frames[0];
+      var r = f.getBoundingClientRect();
       var vh = window.innerHeight || 800;
-      var p = (vh - r.top) / (vh + r.height * 0.4);
-      target = Math.max(0, Math.min(1, p));
+      var cy = r.top + r.height / 2;
+      // progress: 0 when slot centre is just below the fold, 1 when slot centre reaches viewport centre
+      target = Math.max(0, Math.min(1, (vh * 1.08 - cy) / (vh * 0.58)));
+    }
+    function apply(p) {
+      frames.forEach(function (f) {
+        var w = f.offsetWidth || 300, h = f.offsetHeight || 380;
+        var dx = w * 1.0, dy = -h * 1.13, rot, scale, tx, ty;
+        if (p < 0.55) {
+          rot = -4.5 * (1 - p / 0.55); scale = 0.62; tx = dx; ty = dy;
+        } else {
+          var q = easeInOut((p - 0.55) / 0.45);
+          rot = 0; scale = 0.62 + 0.38 * q; tx = dx * (1 - q); ty = dy * (1 - q);
+        }
+        f.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
+      });
     }
     function tick() {
       requestAnimationFrame(tick);
       calc();
-      cur += (target - cur) * 0.08;
-      var y = -52 * (1 - cur);
-      var s = 1.14 - 0.14 * cur;
-      img.style.transform = "translateY(" + y.toFixed(1) + "px) scale(" + s.toFixed(3) + ")";
+      cur += (target - cur) * 0.12;
+      if (Math.abs(target - cur) < 0.0005) cur = target;
+      apply(cur);
     }
     tick();
   });
-
 
   /* ---------- Promise heading below its pill ---------- */
   safe(function () {
