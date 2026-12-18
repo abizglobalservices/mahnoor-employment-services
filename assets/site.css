@@ -399,3 +399,5 @@ footer a[data-framer-name="Logo"].mh-logo{display:none!important}
 
 .mh-fly-start{position:absolute;left:50%;bottom:-40px;transform:translateX(-50%);width:270px;height:345px;z-index:6;pointer-events:none}
 .mh-fly-photo{position:absolute;left:0;top:0;width:270px;height:345px;object-fit:cover;border-radius:24px;box-shadow:0 24px 60px rgba(10,31,68,.28)}
+
+[data-framer-name="Fade"]{display:none!important}

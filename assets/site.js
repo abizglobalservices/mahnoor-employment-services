@@ -900,7 +900,7 @@
       var card = img.closest("a") || img.parentElement;
       var tagEl = card ? card.querySelector('[data-framer-name="Tag"]') : null;
       var tag = tagEl ? tagEl.textContent.trim() : "";
-      if (sliderImgs[tag]) { img.src = sliderImgs[tag] + "?v=21"; img.style.objectFit = "cover"; }
+      if (sliderImgs[tag]) { img.loading = "eager"; img.setAttribute("fetchpriority", "high"); img.src = sliderImgs[tag] + "?v=22"; img.style.objectFit = "cover"; }
     }); });
     var fade = s.querySelector(':scope > [data-framer-name="Fade"]');
     if (fade && s.parentElement) {
