@@ -613,46 +613,77 @@
   });
 
 
-  /* ---------- About image scroll animation (reference scrub: tilt, then scale + diagonal slide into slot) ---------- */
+  /* ---------- About image animation: reference code (Maidly) applied directly ----------
+     Reference logic (extracted from the reference site bundle): the photo in the
+     Scroll Down slot (e) starts in its container (n) rotated -6deg at scale .85.
+     Progress S (scroll to start-centre) straightens/scales it; progress C (start-centre
+     to About-centre) morphs width/height and translates it diagonally into the
+     About Image slot, then swaps visibility. Smoothing 1-exp(-9dt), easeInOutQuad.
+     Phone (<810px): animation off, slot photo static. */
   safe(function () {
-    var imgs = $all(".mh-about-anim");
-    if (!imgs.length) return;
-    var frames = imgs.map(function (img) {
-      var f = img.closest('[data-framer-name="Photo"]') || img.parentElement;
-      f.classList.add("mh-about-frame");
-      return f;
-    });
-    var cur = 0, target = 0;
-    function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-    function calc() {
-      var f = frames.filter(function (x) { return x.offsetParent !== null || x.getBoundingClientRect().width > 0; })[0] || frames[0];
-      var r = f.getBoundingClientRect();
-      var vh = window.innerHeight || 800;
-      var cy = r.top + r.height / 2;
-      // progress: 0 when slot centre is just below the fold, 1 when slot centre reaches viewport centre
-      target = Math.max(0, Math.min(1, (vh * 1.08 - cy) / (vh * 0.58)));
-    }
-    function apply(p) {
-      frames.forEach(function (f) {
-        var w = f.offsetWidth || 300, h = f.offsetHeight || 380;
-        var dx = w * 1.0, dy = -h * 1.13, rot, scale, tx, ty;
-        if (p < 0.55) {
-          rot = -4.5 * (1 - p / 0.55); scale = 0.62; tx = dx; ty = dy;
-        } else {
-          var q = easeInOut((p - 0.55) / 0.45);
-          rot = 0; scale = 0.62 + 0.38 * q; tx = dx * (1 - q); ty = dy * (1 - q);
+    var dests = $all('[data-framer-name="About Image"]');
+    var slot = document.querySelector('[data-framer-name="Image Slot"]');
+    if (!dests.length || !slot) return;
+    var e = slot.querySelector('[data-framer-name="Image"]') || slot.firstElementChild;
+    var n = slot;
+    if (!e) return;
+    var dest = dests.filter(function (d) { return d.getBoundingClientRect().width > 0; })[0] || dests[0];
+    e.style.transformOrigin = "50% 50%";
+    e.style.willChange = "transform, width, height";
+    e.style.position = "relative";
+    e.style.zIndex = "6";
+    var clamp = function (v) { return Math.min(1, Math.max(0, v)); };
+    var lerp = function (a, b, t) { return a + (b - a) * t; };
+    var easeInOut = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+    var c = -1, l = -1, swapped = false, mode = "", last = 0, lastKey = "";
+    function frame(now) {
+      requestAnimationFrame(frame);
+      var dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      if (window.innerWidth < 810) {
+        if (mode !== "phone") {
+          mode = "phone"; c = -1; swapped = false;
+          e.style.width = ""; e.style.height = ""; e.style.transform = ""; e.style.visibility = "";
+          dests.forEach(function (d) { d.style.opacity = ""; });
         }
-        f.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
-      });
+        return;
+      }
+      mode = "desktop";
+      var vh = window.innerHeight, sy = window.scrollY;
+      var gr = n.getBoundingClientRect(), dr = dest.getBoundingClientRect();
+      var v = gr.top + sy, y = dr.top + sy;
+      var b = v + gr.height / 2 - vh / 2;
+      var x = y + dr.height / 2 - vh / 2;
+      var S = b > 0 ? clamp(sy / b) : 1;
+      var C = x > b ? clamp((sy - b) / (x - b)) : 1;
+      if (c < 0) { c = C; l = S; }
+      else {
+        var f = 1 - Math.exp(-9 * dt);
+        c += (C - c) * f; l += (S - l) * f;
+        if (Math.abs(C - c) < 5e-4) c = C;
+        if (Math.abs(S - l) < 5e-4) l = S;
+      }
+      var w = easeInOut(c);
+      var T = lerp(gr.width, dr.width, w);
+      var E = lerp(gr.height, dr.height, w);
+      var D = lerp(0, dr.left - gr.left, w);
+      var O = lerp(0, y - v, w);
+      var ee = 1 - (1 - l) * (1 - w);
+      var k = 0.85 + 0.15 * ee;
+      var te = -6 * (1 - ee);
+      if (!swapped && c >= 0.999) swapped = true;
+      else if (swapped && c < 0.99) swapped = false;
+      var key = [T, E, D, O, k, te, swapped].map(function (v2) { return typeof v2 === "number" ? v2.toFixed(2) : v2; }).join("|");
+      if (key !== lastKey) {
+        lastKey = key;
+        e.style.width = T + "px";
+        e.style.height = E + "px";
+        e.style.transform = "translate3d(" + D + "px, " + O + "px, 0) rotate(" + te + "deg) scale(" + k + ")";
+        e.style.visibility = swapped ? "hidden" : "visible";
+        dests.forEach(function (d) { d.style.opacity = swapped ? "1" : "0"; });
+      }
     }
-    function tick() {
-      requestAnimationFrame(tick);
-      calc();
-      cur += (target - cur) * 0.12;
-      if (Math.abs(target - cur) < 0.0005) cur = target;
-      apply(cur);
-    }
-    tick();
+    requestAnimationFrame(frame);
   });
 
   /* ---------- Promise heading below its pill ---------- */
@@ -857,6 +888,17 @@
       });
     });
     keys.forEach(function (k, i) { setGroup(k, i === 0); });
+  });
+
+  /* ---------- Work slider Fade overlay: move out of the moving track ---------- */
+  safe(function () {
+    var s = document.querySelector('[data-framer-name="Work Slider"]');
+    if (!s) return;
+    var fade = s.querySelector(':scope > [data-framer-name="Fade"]');
+    if (fade && s.parentElement) {
+      s.parentElement.style.position = "relative";
+      fade.style.display = "none";
+    }
   });
 
   /* ---------- Universal hiring plans (no category filter) ---------- */
