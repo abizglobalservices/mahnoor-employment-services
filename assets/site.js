@@ -859,30 +859,26 @@
     keys.forEach(function (k, i) { setGroup(k, i === 0); });
   });
 
-  /* ---------- Plans tabs ---------- */
+  /* ---------- Universal hiring plans (no category filter) ---------- */
   safe(function () {
     $all(".mh-plan-tab").forEach(function (t) { if (t.textContent.trim().length >= 40) t.classList.remove("mh-plan-tab"); });
     var tabs = $all(".mh-plan-tab");
+    tabs.forEach(function (t) { t.style.display = "none"; });
+    // hide the tab bar container only when it holds tabs and nothing else
+    var seen = [];
+    tabs.forEach(function (t) {
+      var bar = t.parentElement;
+      if (bar && seen.indexOf(bar) < 0) {
+        seen.push(bar);
+        if (!bar.querySelector(".mh-plan-card") && bar.textContent.trim().length < 120) bar.style.display = "none";
+      }
+    });
     var cards = $all(".mh-plan-card");
-    if (!tabs.length || cards.length < 2) return;
-    var DATA = {
-      "homestaff": [
-        { title: "Monthly Placement", level: "Monthly staff", intro: "For homes hiring staff on a monthly basis with clear duties and timings.", feats: ["Shortlisted profiles", "Interviews arranged", "Clear duties and timings", "Salary agreed with candidate", "Support after placement"] },
-        { title: "Live-In Placement", level: "Live-in staff", intro: "For families who need round the clock home support with a staff member living at home.", feats: ["Everything in Monthly", "Live-in arrangement", "Rest hours agreed clearly", "Priority shortlisting", "Replacement support discussion"] }
-      ],
-      "patientcare": [
-        { title: "Care Placement", level: "Monthly care", intro: "For families arranging patient attendants and elder caretakers at home.", feats: ["Patient and elder profiles", "Care routine discussion", "Medicine reminder support", "Family updates", "Replacement support discussion"] },
-        { title: "Round the Clock Care", level: "Live-in care", intro: "For elders and patients who need attentive support through day and night.", feats: ["Everything in Care Placement", "Night duty arrangement", "Rest hours agreed clearly", "Priority shortlisting", "Ongoing family contact"] }
-      ],
-      "officestaff": [
-        { title: "Office Placement", level: "Monthly staff", intro: "For offices hiring assistants, receptionists and personal assistants.", feats: ["Assistant and receptionist profiles", "Skills discussion", "Interview arranged", "Salary agreed clearly", "Support after placement"] },
-        { title: "Contract Placement", level: "Contract staff", intro: "For businesses hiring multiple office staff with clear contract terms.", feats: ["Everything in Office Placement", "Multiple staff hiring", "Priority shortlisting", "Clear contract terms", "Ongoing support"] }
-      ],
-      "driverssecurity": [
-        { title: "Driver Placement", level: "Monthly driver", intro: "For families and offices hiring a personal driver for daily travel.", feats: ["Licensed driver profiles", "Route knowledge check", "Interview arranged", "Salary agreed clearly", "Support after placement"] },
-        { title: "Guard Placement", level: "Monthly guard", intro: "For homes and premises hiring security guards and chowkidars.", feats: ["Disciplined guard profiles", "Duty hours agreed", "Gate routine discussion", "Night duty options", "Support after placement"] }
-      ]
-    };
+    if (cards.length < 2) return;
+    var DATA = [
+      { title: "Monthly Placement", level: "Monthly staff", intro: "For homes and offices hiring staff on a monthly basis with clear duties and timings.", feats: ["Shortlisted profiles", "Interviews arranged", "Clear duties and timings", "Salary agreed with candidate", "Support after placement"] },
+      { title: "Live-In Placement", level: "Live-in staff", intro: "For families and workplaces that need round the clock support with staff living on site.", feats: ["Everything in Monthly", "Live-in arrangement", "Rest hours agreed clearly", "Priority shortlisting", "Replacement support discussion"] }
+    ];
     function setCard(card, d) {
       var t = card.querySelector(".mh-plan-title");
       if (!t) { var tb = card.querySelector('[data-framer-name="Title"]'); if (tb) t = tb.querySelector("h2,h3,h4,h5,h6,p"); }
@@ -901,20 +897,8 @@
         ps.forEach(function (p, i) { if (d.feats[i]) p.textContent = d.feats[i]; });
       }
     }
-    function activate(tab, instant) {
-      tabs.forEach(function (x) { x.classList.toggle("mh-active", x === tab); });
-      var key = tab.getAttribute("data-plan");
-      var d = DATA[key] || DATA.homestaff;
-      if (instant || REDUCED) { setCard(cards[0], d[0]); setCard(cards[1], d[1]); return; }
-      cards.forEach(function (c) { c.classList.add("mh-plan-swap"); });
-      setTimeout(function () {
-        setCard(cards[0], d[0]);
-        setCard(cards[1], d[1]);
-        cards.forEach(function (c) { c.classList.remove("mh-plan-swap"); });
-      }, 180);
-    }
-    tabs.forEach(function (tab) { tab.addEventListener("click", function () { activate(tab); }); });
-    activate(tabs[0], true);
+    setCard(cards[0], DATA[0]);
+    setCard(cards[1], DATA[1]);
   });
 
   /* ---------- Guides filter ---------- */
