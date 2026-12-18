@@ -892,8 +892,16 @@
 
   /* ---------- Work slider Fade overlay: move out of the moving track ---------- */
   safe(function () {
-    var s = document.querySelector('[data-framer-name="Work Slider"]');
-    if (!s) return;
+    var sliders = $all('[data-framer-name="Work Slider"]');
+    if (!sliders.length) return;
+    var s = sliders.filter(function (x) { return x.getBoundingClientRect().width > 0; })[0] || sliders[0];
+    var sliderImgs = { "Households": "assets/hero-maid-slider.jpg", "Families": "assets/nanny-slider.jpg", "Elder care": "assets/elder-slider.jpg", "Patient care": "assets/patient-slider.jpg", "Offices": "assets/receptionist-slider.jpg" };
+    sliders.forEach(function (sl) { $all("img", sl).forEach(function (img) {
+      var card = img.closest("a") || img.parentElement;
+      var tagEl = card ? card.querySelector('[data-framer-name="Tag"]') : null;
+      var tag = tagEl ? tagEl.textContent.trim() : "";
+      if (sliderImgs[tag]) { img.src = sliderImgs[tag] + "?v=21"; img.style.objectFit = "cover"; }
+    }); });
     var fade = s.querySelector(':scope > [data-framer-name="Fade"]');
     if (fade && s.parentElement) {
       s.parentElement.style.position = "relative";
