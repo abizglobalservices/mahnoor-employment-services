@@ -988,7 +988,7 @@
       var isBooking = !!form.closest('[data-framer-name="Booking Card"]');
       var isNewsletter = !!form.closest('[data-framer-name="Newsletter"]') || !!form.querySelector('input[type="email"][placeholder*="email" i]') && form.querySelectorAll("input,select,textarea").length <= 2;
       if (!isHire && !isBooking && !isNewsletter) {
-        var svcLabels = { "house-maids": "House Maids & Housekeeping", "nannies": "Nannies & Babysitters", "cooks": "Cooks & Khansamas", "patient-care": "Patient Care", "elder-caretaker": "Elder Caretaker", "personal-driver": "Personal Driver", "office-assistants": "Office Assistants", "receptionists": "Receptionists", "personal-assistants": "Personal Assistants", "office-boys": "Office Boys", "security-guards": "Security Guards / Chowkidars", "house-managers": "House Managers" };
+        var svcLabels = { "house-maids": "House Maids & Housekeeping", "nannies": "Nannies & Babysitters", "cooks": "Cook / Chef", "patient-care": "Patient Care", "elder-caretaker": "Elder Caretaker", "personal-driver": "Personal Driver", "office-assistants": "Office Assistants", "receptionists": "Receptionists", "personal-assistants": "Personal Assistants", "office-boys": "Office Boys", "security-guards": "Security Guards / Chowkidars", "house-managers": "House Managers" };
         var startLabels = { "asap": "As soon as possible", "as-soon-as-possible": "As soon as possible", "this-week": "This week", "this-month": "This month", "just-enquiring": "Just enquiring", "enquiring": "Just enquiring" };
         var svc = params.get("service"), city = params.get("city"), start = params.get("start");
         if (svc || city || start) {
