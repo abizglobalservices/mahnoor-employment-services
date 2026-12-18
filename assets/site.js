@@ -586,6 +586,10 @@
         slider.addEventListener("pointerdown", function () { autoOn = false; });
         slider.addEventListener("pointerup", function () { resumeAt = performance.now() + 3000; });
         function centerScale() {
+          if (window.innerWidth > 809) {
+            Array.prototype.forEach.call(slider.children, function (card) { card.style.transform = "scale(1)"; card.style.opacity = "1"; });
+            return;
+          }
           var r = slider.getBoundingClientRect();
           var cx = r.left + r.width / 2;
           Array.prototype.forEach.call(slider.children, function (card) {
@@ -606,6 +610,42 @@
         })();
       }
     });
+  });
+
+
+  /* ---------- About image scroll animation (image settles down into place) ---------- */
+  safe(function () {
+    var img = $(".mh-about-anim");
+    if (!img) return;
+    var cur = 0, target = 0;
+    function calc() {
+      var r = img.getBoundingClientRect();
+      var vh = window.innerHeight || 800;
+      var p = (vh - r.top) / (vh + r.height * 0.4);
+      target = Math.max(0, Math.min(1, p));
+    }
+    function tick() {
+      requestAnimationFrame(tick);
+      calc();
+      cur += (target - cur) * 0.08;
+      var y = -52 * (1 - cur);
+      var s = 1.14 - 0.14 * cur;
+      img.style.transform = "translateY(" + y.toFixed(1) + "px) scale(" + s.toFixed(3) + ")";
+    }
+    tick();
+  });
+
+
+  /* ---------- Promise heading below its pill ---------- */
+  safe(function () {
+    var heads = $all("h1,h2,h3,div,p").filter(function (e) { return e.children.length && e.textContent.indexOf("Hiring made clear") > -1 && e.textContent.length < 80; });
+    var h = heads[heads.length - 1];
+    if (!h) return;
+    var e = h;
+    for (var i = 0; i < 6 && e; i++) {
+      if (/our promise/i.test(e.textContent) && e !== h) { e.classList.add("mh-promise-head"); break; }
+      e = e.parentElement;
+    }
   });
 
   /* ---------- Promise (testimonial) slider ---------- */

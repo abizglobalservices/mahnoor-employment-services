@@ -357,3 +357,28 @@ footer .mh-logo-img{height:150px!important;max-height:none!important;width:auto!
 @media (max-width:809px){footer .mh-logo-img{height:130px!important}}
 footer a[data-framer-name="Logo"] .mh-logo-img{height:150px!important;max-height:none!important}
 @media (max-width:809px){footer a[data-framer-name="Logo"] .mh-logo-img{height:130px!important}}
+
+/* ===== v17 fixes ===== */
+.mh-ann-track{display:flex;align-items:center;justify-content:center}
+.mh-ann-dup{display:none}
+@media (max-width:809px){
+  [data-framer-name="Announcement Bar"]{overflow:hidden!important}
+  .mh-ann-track{justify-content:flex-start;width:max-content;animation:mhAnnRoll 16s linear infinite;will-change:transform}
+  .mh-ann-item{white-space:nowrap;padding-right:56px}
+  .mh-ann-dup{display:block}
+}
+@keyframes mhAnnRoll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mh-promise-head{flex-direction:column!important;align-items:flex-start!important;gap:16px!important}
+.mh-foot-logo{display:inline-block;background:#fff;border-radius:16px;padding:10px 14px;line-height:0}
+.mh-foot-logo img{height:130px;width:auto;display:block}
+.mh-about-anim{will-change:transform}
+.mh-cta-kb{animation:mhCtaKb 22s ease-in-out infinite alternate;will-change:transform}
+@keyframes mhCtaKb{from{transform:scale(1.03) translateY(0)}to{transform:scale(1.12) translateY(-1.6%)}}
+
+@media (min-width:810px){
+  [data-framer-name="Work Slider"]{align-items:center!important}
+  [data-framer-name="Work Slider"]>*{width:340px!important;height:452px!important;flex:none!important;border-radius:24px!important;overflow:hidden!important}
+  [data-framer-name="Work Slider"] img{width:100%!important;height:100%!important;object-fit:cover!important}
+}
+
+footer a[data-framer-name="Logo"].mh-logo{display:none!important}
