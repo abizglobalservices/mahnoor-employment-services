@@ -895,12 +895,12 @@
     var sliders = $all('[data-framer-name="Work Slider"]');
     if (!sliders.length) return;
     var s = sliders.filter(function (x) { return x.getBoundingClientRect().width > 0; })[0] || sliders[0];
-    var sliderImgs = { "Households": "assets/hero-maid-slider.jpg", "Families": "assets/nanny-slider.jpg", "Elder care": "assets/elder-slider.jpg", "Patient care": "assets/patient-slider.jpg", "Offices": "assets/receptionist-slider.jpg" };
+    var sliderImgs = { "Households": "assets/hero-maid-slider.jpg", "Families": "assets/nanny-slider.jpg", "Nurses": "assets/nurse-slider.jpg", "Quran teachers": "assets/quran-slider.jpg", "Patient care": "assets/patient-slider.jpg", "Offices": "assets/receptionist-slider.jpg" };
     sliders.forEach(function (sl) { $all("img", sl).forEach(function (img) {
       var card = img.closest("a") || img.parentElement;
       var tagEl = card ? card.querySelector('[data-framer-name="Tag"]') : null;
       var tag = tagEl ? tagEl.textContent.trim() : "";
-      if (sliderImgs[tag]) { img.loading = "eager"; img.setAttribute("fetchpriority", "high"); img.src = sliderImgs[tag] + "?v=22"; img.style.objectFit = "cover"; }
+      if (sliderImgs[tag]) { img.loading = "eager"; img.setAttribute("fetchpriority", "high"); img.src = sliderImgs[tag] + "?v=25"; img.style.objectFit = "cover"; }
     }); });
     var fade = s.querySelector(':scope > [data-framer-name="Fade"]');
     if (fade && s.parentElement) {
@@ -1060,7 +1060,7 @@
     var note = $("#mh-summary-note", panel);
     if (WHATSAPP_NUMBER) {
       if (wa) { wa.hidden = false; wa.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text); }
-      if (note) note.textContent = "Tap Send on WhatsApp to share this enquiry with Mahnoor Employment Services.";
+      if (note) note.textContent = "Tap Send on WhatsApp to share this enquiry with Mahnoor Home Maid Service.";
     } else if (note) {
       note.textContent = "Our WhatsApp number will be added here soon. Please copy your enquiry for now.";
     }
@@ -1151,7 +1151,7 @@
             return;
           }
           showSummary(form, [
-            "Assalamualaikum, I want to hire staff through Mahnoor Employment Services.",
+            "Assalamualaikum, I want to hire staff through Mahnoor Home Maid Service.",
             "Staff needed: " + selectLabel(form, "service"),
             "City / area: " + fieldVal(form, "city"),
             "Preferred start: " + selectLabel(form, "start"),
@@ -1169,7 +1169,7 @@
         }
         // contact form
         showSummary(form, [
-          "Assalamualaikum, I want to hire staff through Mahnoor Employment Services.",
+          "Assalamualaikum, I want to hire staff through Mahnoor Home Maid Service.",
           "Name: " + fieldVal(form, "name"),
           "Email: " + fieldVal(form, "email"),
           "Phone: " + fieldVal(form, "phone"),
@@ -1179,9 +1179,63 @@
       });
     });
     var floatBtn = $("#mh-wa-float");
+    if (floatBtn) { var fspan = floatBtn.querySelector("span"); if (fspan) fspan.textContent = "WhatsApp"; floatBtn.setAttribute("aria-label", "Chat on WhatsApp"); }
     if (floatBtn && WHATSAPP_NUMBER) {
-      floatBtn.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent("Assalamualaikum, I want to hire staff through Mahnoor Employment Services.");
+      floatBtn.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent("Assalamualaikum, I want to hire staff through Mahnoor Home Maid Service.");
       floatBtn.querySelector("span").textContent = "WhatsApp";
     }
+
+    /* Top WhatsApp + Call buttons (client request 2026-12-20) */
+    (function () {
+      var waSvg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>';
+      var callSvg = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 1.9z"/></svg>';
+      function mkBtn(cls, href, label, svg, text) {
+        var a = document.createElement("a");
+        a.className = "mh-top-btn " + cls; a.href = href; a.setAttribute("aria-label", label);
+        a.innerHTML = svg + "<span>" + text + "</span>";
+        return a;
+      }
+      var waHref = WHATSAPP_NUMBER ? "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent("Assalamualaikum, I want to hire staff through Mahnoor Home Maid Service.") : "contact.html";
+      var callHref = WHATSAPP_NUMBER ? "tel:+" + WHATSAPP_NUMBER : "contact.html";
+      var logos = $all(".mh-logo");
+      logos.forEach(function (logo) {
+        var row = logo.closest('[data-framer-name="Row"]') || (logo.parentElement && logo.parentElement.parentElement);
+        if (!row || row.querySelector(".mh-top-btns")) return;
+        var wrap = document.createElement("div");
+        wrap.className = "mh-top-btns";
+        wrap.appendChild(mkBtn("mh-top-call", callHref, "Call Mahnoor Home Maid Service", callSvg, "Call"));
+        wrap.appendChild(mkBtn("mh-top-wa", waHref, "WhatsApp Mahnoor Home Maid Service", waSvg, "WhatsApp"));
+        row.appendChild(wrap);
+      });
+    })();
+    /* Categories-count (stats) section to the lower part of the homepage (client request) */
+    (function () {
+      if (!/index\.html$|\/$/.test(location.pathname) && location.pathname.indexOf("services") > -1) return;
+      var statEl = null;
+      $all("p, span, h3, div").forEach(function (el) {
+        if (!statEl && el.children.length === 0 && el.textContent.trim() === "Staff Categories") statEl = el;
+      });
+      if (!statEl) return;
+      var row = statEl;
+      for (var i = 0; i < 10 && row.parentElement; i++) {
+        row = row.parentElement;
+        var t = row.textContent || "";
+        if (t.indexOf("Staff Categories") > -1 && t.indexOf("Home Care Roles") > -1 && t.indexOf("Office Support Roles") > -1) break;
+      }
+      var cta = $(".mh-cta-kb");
+      var ctaSec = null;
+      if (cta) { ctaSec = cta; for (var k = 0; k < 4 && ctaSec.parentElement; k++) ctaSec = ctaSec.parentElement; }
+      if (row && ctaSec && row !== ctaSec && !ctaSec.contains(row)) {
+        var wrap = document.createElement("section");
+        wrap.className = "mh-stats-wrap";
+        var head = document.createElement("h2");
+        head.className = "mh-stats-head";
+        head.textContent = "Staff categories we cover";
+        wrap.appendChild(head);
+        row.classList.add("mh-stats-moved");
+        wrap.appendChild(row);
+        ctaSec.parentNode.insertBefore(wrap, ctaSec);
+      }
+    })();
   });
 })();
