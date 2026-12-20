@@ -1185,28 +1185,15 @@
       floatBtn.querySelector("span").textContent = "WhatsApp";
     }
 
-    /* Top WhatsApp + Call buttons (client request 2026-12-20) */
+    /* Floating Call + WhatsApp buttons (Sardar 2026-12-20: dono buttons floating, top se hataye) */
     (function () {
-      var waSvg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>';
-      var callSvg = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 1.9z"/></svg>';
-      function mkBtn(cls, href, label, svg, text) {
-        var a = document.createElement("a");
-        a.className = "mh-top-btn " + cls; a.href = href; a.setAttribute("aria-label", label);
-        a.innerHTML = svg + "<span>" + text + "</span>";
-        return a;
-      }
-      var waHref = WHATSAPP_NUMBER ? "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent("Assalamualaikum, I want to hire staff through Mahnoor Home Maid Service.") : "contact.html";
+      var callSvg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 1.9z"/></svg>';
       var callHref = WHATSAPP_NUMBER ? "tel:+" + WHATSAPP_NUMBER : "contact.html";
-      var logos = $all(".mh-logo");
-      logos.forEach(function (logo) {
-        var row = logo.closest('[data-framer-name="Row"]') || (logo.parentElement && logo.parentElement.parentElement);
-        if (!row || row.querySelector(".mh-top-btns")) return;
-        var wrap = document.createElement("div");
-        wrap.className = "mh-top-btns";
-        wrap.appendChild(mkBtn("mh-top-call", callHref, "Call Mahnoor Home Maid Service", callSvg, "Call"));
-        wrap.appendChild(mkBtn("mh-top-wa", waHref, "WhatsApp Mahnoor Home Maid Service", waSvg, "WhatsApp"));
-        row.appendChild(wrap);
-      });
+      var a = document.createElement("a");
+      a.className = "mh-float-call"; a.href = callHref;
+      a.setAttribute("aria-label", "Call Mahnoor Home Maid Service");
+      a.innerHTML = callSvg + "<span>Call</span>";
+      document.body.appendChild(a);
     })();
     /* Categories-count (stats) section to the lower part of the homepage (client request) */
     (function () {
